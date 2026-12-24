@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Navidad 2026 · Nuestro Rincón 16-bit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #121828;
+      --bg-night-deep: #0c101b;
+      --gold: #d9a441;
+      --gold-bright: #ffea8a;
+      --pine: #1f4a35;
+      --pine-bright: #38814a;
+      --cream: #f0e2c8;
+      --paper: #fbf6ec;
+      --crimson: #c9303b;
+      --crimson-dark: #8a1c27;
+      --ink: #1c1621;
+      --muted: #b8b0a4;
+      --font-pixel: 'Silkscreen', 'Press Start 2P', monospace;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-night);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(217, 164, 65, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(31, 74, 53, 0.16) 0%, transparent 50%),
+        linear-gradient(180deg, #0f1422 0%, #121828 50%, #161522 100%);
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 12px 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Botón discreto de sonido arriba a la derecha */
+    .sound-btn {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 40;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a2135;
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 0 rgba(0, 0, 0, 0.45);
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .sound-btn:active {
+      transform: translate(1px, 1px);
+    }
+    .sound-btn.muted {
+      color: #8f96a8;
+      border-color: #555e73;
+    }
+
+    /* Cabecera compacta editorial + retro */
+    .header {
+      width: 100%;
+      text-align: center;
+      padding: 6px 40px 2px;
+    }
+    .eyebrow {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .title {
+      font-family: var(--font-pixel);
+      font-size: clamp(22px, 6vw, 34px);
+      line-height: 1.1;
+      color: var(--cream);
+      text-shadow: 0 3px 0 #1c1621, 0 0 18px rgba(255, 217, 94, 0.25);
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #cfc6b6;
+      margin-top: 6px;
+      font-weight: 400;
+    }
+
+    /* Marco doble pixelado para el canvas */
+    .stage-frame {
+      width: 100%;
+      background: #1a1520;
+      padding: 6px;
+      border: 3px solid var(--gold);
+      outline: 3px solid var(--pine);
+      outline-offset: -9px;
+      box-shadow:
+        0 0 0 3px var(--ink),
+        0 14px 36px rgba(0, 0, 0, 0.55);
+      position: relative;
+      border-radius: 0;
+    }
+    .stage-inner {
+      width: 100%;
+      background: var(--ink);
+      border: 2px solid var(--cream);
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 240 / 176;
+    }
+
+    canvas#sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Controles inferiores */
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #c7bfb1;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .hint strong {
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .pixel-btn {
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      padding: 12px 20px;
+      border-radius: 0;
+      border: 2px solid var(--gold-bright);
+      background: var(--crimson);
+      color: #fffaf0;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      box-shadow:
+        0 0 0 2px var(--ink),
+        0 4px 0 0 var(--crimson-dark),
+        0 4px 0 2px var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .pixel-btn:hover {
+      background: #d93844;
+    }
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 2px var(--ink),
+        0 1px 0 0 var(--crimson-dark),
+        0 1px 0 2px var(--ink);
+    }
+
+    .pixel-btn.secondary {
+      background: var(--pine);
+      border-color: var(--gold);
+      color: var(--cream);
+      box-shadow:
+        0 0 0 2px var(--ink),
+        0 4px 0 0 #122d20,
+        0 4px 0 2px var(--ink);
+    }
+    .pixel-btn.secondary:hover {
+      background: #275c42;
+    }
+    .pixel-btn.secondary:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 2px var(--ink),
+        0 1px 0 0 #122d20,
+        0 1px 0 2px var(--ink);
+    }
+
+    .pixel-btn.small {
+      font-size: 11px;
+      padding: 9px 14px;
+    }
+
+    /* Pie discreto */
+    .footer-note {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      line-height: 1.5;
+      color: #dfd6c5;
+      letter-spacing: 0.04em;
+      margin-top: 6px;
+      text-align: center;
+      max-width: 560px;
+      padding: 0 8px;
+    }
+
+    .pixel-heart-inline {
+      display: inline-block;
+      vertical-align: -2px;
+      margin-left: 4px;
+      animation: heartBeat 1.4s steps(2) infinite;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    /* Modal / Tarjeta Navideña en papel crema */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 16, 27, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s steps(4) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card-outer {
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      color: #241d1a;
+      border: 4px solid var(--pine);
+      padding: 6px;
+      box-shadow:
+        0 0 0 3px var(--ink),
+        0 18px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 0;
+      position: relative;
+      animation: cardPop 0.22s steps(5) forwards;
+    }
+
+    @keyframes cardPop {
+      from { transform: translateY(14px) scale(0.96); }
+      to { transform: translateY(0) scale(1); }
+    }
+
+    .card-inner {
+      border: 2px solid #c99b32;
+      padding: 20px 18px 18px;
+      text-align: center;
+      background-image:
+        linear-gradient(rgba(201, 155, 50, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 155, 50, 0.05) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .card-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--pine);
+      border-bottom: 2px solid #c99b32;
+      display: inline-block;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      color: var(--crimson);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      color: #4f4138;
+      margin-bottom: 12px;
+    }
+
+    .gift-icon-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 12px;
+    }
+
+    .card-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #2f2622;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-body .highlight-line {
+      background: #f3e6cb;
+      border-left: 4px solid var(--crimson);
+      padding: 8px 10px;
+      font-weight: 700;
+      color: #1c1621;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .card-signature {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--pine);
+      text-align: right;
+      margin: 6px 0 14px;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--crimson-dark);
+      border: 2px solid var(--crimson);
+      padding: 6px 10px;
+      margin-bottom: 16px;
+      background: rgba(201, 48, 59, 0.06);
+      transform: rotate(-1.5deg);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      border-top: 2px dashed rgba(31, 74, 53, 0.3);
+      padding-top: 14px;
+    }
+
+    @media (max-width: 400px) {
+      .card-inner {
+        padding: 16px 14px 14px;
+      }
+      .card-body {
+        font-size: 13px;
+      }
+      .pixel-btn {
+        font-size: 11px;
+        padding: 11px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Botón de audio 8-bit -->
+  <button id="soundBtn" class="sound-btn muted" aria-label="Activar o desactivar sonido" title="Sonido 8-bit">
+    🔇
+  </button>
+
+  <main class="app-shell">
+    <header class="header">
+      <div class="eyebrow">24 DE DICIEMBRE · 2026</div>
+      <h1 class="title">Feliz Navidad</h1>
+    </header>
+
+    <section class="stage-frame" aria-label="Escena familiar navideña en pixel art">
+      <div class="stage-inner">
+        <canvas id="sceneCanvas" width="240" height="176"></canvas>
+      </div>
+    </section>
+
+    <section class="controls">
+      <p class="hint">Toca <strong>el regalo bajo el árbol</strong> (o toca a la familia y a los gatos)</p>
+      <div class="btn-row">
+        <button id="openGiftBtn" class="pixel-btn">🎁 Abrir regalo</button>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Mamá, Hernán, Sebastián y nuestros Killua y Naruto. La Gringa acompañándonos siempre desde algún lugar
+      <svg class="pixel-heart-inline" width="14" height="12" viewBox="0 0 11 10" shape-rendering="crispEdges" aria-label="corazón">
+        <!-- Contorno oscuro -->
+        <rect x="1" y="0" width="3" height="1" fill="#1c1621"/>
+        <rect x="7" y="0" width="3" height="1" fill="#1c1621"/>
+        <rect x="0" y="1" width="1" height="3" fill="#1c1621"/>
+        <rect x="4" y="1" width="1" height="1" fill="#1c1621"/>
+        <rect x="5" y="2" width="1" height="1" fill="#1c1621"/>
+        <rect x="6" y="1" width="1" height="1" fill="#1c1621"/>
+        <rect x="10" y="1" width="1" height="3" fill="#1c1621"/>
+        <rect x="1" y="4" width="1" height="1" fill="#1c1621"/>
+        <rect x="9" y="4" width="1" height="1" fill="#1c1621"/>
+        <rect x="2" y="5" width="1" height="1" fill="#1c1621"/>
+        <rect x="8" y="5" width="1" height="1" fill="#1c1621"/>
+        <rect x="3" y="6" width="1" height="1" fill="#1c1621"/>
+        <rect x="7" y="6" width="1" height="1" fill="#1c1621"/>
+        <rect x="4" y="7" width="1" height="1" fill="#1c1621"/>
+        <rect x="6" y="7" width="1" height="1" fill="#1c1621"/>
+        <rect x="5" y="8" width="1" height="1" fill="#1c1621"/>
+        <!-- Relleno rojo vibrante -->
+        <rect x="1" y="1" width="3" height="3" fill="#e63946"/>
+        <rect x="7" y="1" width="3" height="3" fill="#e63946"/>
+        <rect x="4" y="2" width="1" height="2" fill="#e63946"/>
+        <rect x="6" y="2" width="1" height="2" fill="#e63946"/>
+        <rect x="5" y="3" width="1" height="1" fill="#e63946"/>
+        <rect x="2" y="4" width="7" height="1" fill="#e63946"/>
+        <rect x="3" y="5" width="5" height="1" fill="#e63946"/>
+        <rect x="4" y="6" width="3" height="1" fill="#e63946"/>
+        <rect x="5" y="7" width="1" height="1" fill="#e63946"/>
+        <!-- Sombra carmesí -->
+        <rect x="8" y="4" width="1" height="1" fill="#a81c28"/>
+        <rect x="7" y="5" width="1" height="1" fill="#a81c28"/>
+        <rect x="6" y="6" width="1" height="1" fill="#a81c28"/>
+        <rect x="5" y="7" width="1" height="1" fill="#a81c28"/>
+        <!-- Brillo blanco -->
+        <rect x="2" y="1" width="2" height="1" fill="#ffccd1"/>
+        <rect x="2" y="2" width="1" height="1" fill="#ffffff"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Modal de Tarjeta Navideña -->
+  <div id="cardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <article class="card-outer">
+      <div class="card-inner">
+        <div class="card-label">VALE OFICIAL · NAVIDAD 2026</div>
+        <h2 id="cardTitle" class="card-title">¡Feliz Navidad!</h2>
+        <div class="card-subtitle">Para mi mamá y mi hermano</div>
+
+        <div class="gift-icon-wrap" aria-hidden="true">
+          <!-- Icono pixelado de regalo abierto en SVG nítido -->
+          <svg width="48" height="44" viewBox="0 0 24 22" shape-rendering="crispEdges">
+            <!-- Destellos -->
+            <rect x="11" y="0" width="2" height="2" fill="#ffd95e"/>
+            <rect x="6" y="2" width="1" height="2" fill="#f5c542"/>
+            <rect x="17" y="1" width="1" height="2" fill="#f5c542"/>
+            <rect x="10" y="3" width="4" height="2" fill="#ffea8a"/>
+            <!-- Tapa abierta inclinada -->
+            <rect x="2" y="5" width="12" height="4" fill="#c9303b"/>
+            <rect x="2" y="5" width="12" height="1" fill="#e8535d"/>
+            <rect x="1" y="4" width="14" height="1" fill="#1c1621"/>
+            <rect x="1" y="9" width="14" height="1" fill="#1c1621"/>
+            <rect x="6" y="5" width="3" height="4" fill="#f5c542"/>
+            <!-- Interior oscuro -->
+            <rect x="4" y="10" width="16" height="2" fill="#2d141c"/>
+            <!-- Cuerpo de la caja -->
+            <rect x="3" y="10" width="18" height="1" fill="#1c1621"/>
+            <rect x="3" y="11" width="18" height="9" fill="#c9303b"/>
+            <rect x="3" y="11" width="3" height="9" fill="#e8535d"/>
+            <rect x="18" y="11" width="3" height="9" fill="#8a1c27"/>
+            <rect x="10" y="11" width="4" height="9" fill="#f5c542"/>
+            <rect x="11" y="11" width="2" height="9" fill="#ffea8a"/>
+            <!-- Contorno -->
+            <rect x="2" y="11" width="1" height="9" fill="#1c1621"/>
+            <rect x="21" y="11" width="1" height="9" fill="#1c1621"/>
+            <rect x="2" y="20" width="20" height="2" fill="#1c1621"/>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <p>Quise armarles este pequeño rincón con los tres guatones incluidos— para que hoy no falte nada bajo el árbol.</p>
+          <div class="highlight-line">Vale por un regalo sorpresa pendiente.</div>
+          <p>Ya tengo pensado qué va para cada uno, pero no les voy a decir nada todavía… una buena sorpresa no se adelanta. Apenas esté listo, se los haré llegar.</p>
+          <p>Gracias por estar siempre. Los amo mucho.</p>
+        </div>
+
+        <div class="card-signature">— Sebastián</div>
+
+        <div class="stamp">ESTADO: SORPRESA EN CAMINO ★</div>
+
+        <div class="card-actions">
+          <button id="confettiBtn" class="pixel-btn secondary small">✨ Lanzar confeti</button>
+          <button id="closeCardBtn" class="pixel-btn small">Cerrar y volver</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const W = 240;
+      const H = 176;
+      const OUTLINE = '#1c1621';
+
+      // ============================================================
+      // SISTEMA DE AUDIO 8-BIT (Web Audio API, sin archivos externos)
+      // ============================================================
+      let audioCtx = null;
+      let soundEnabled = false;
+      const soundBtn = document.getElementById('soundBtn');
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, startOffset, duration, type = 'triangle', volume = 0.08) {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playChime() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        // Acorde navideño cálido tipo cajita de música
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((f, i) => playTone(f, i * 0.085, 0.45, 'triangle', 0.075));
+      }
+
+      function playMeow() {
+        if (!soundEnabled || !audioCtx) return;
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(460, now + 0.23);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      function playPop() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        playTone(440, 0, 0.09, 'sine', 0.06);
+        playTone(660, 0.05, 0.14, 'triangle', 0.06);
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          ensureAudio();
+          soundBtn.textContent = '🔊';
+          soundBtn.classList.remove('muted');
+          playTone(659.25, 0, 0.16, 'triangle', 0.06);
+          playTone(987.77, 0.08, 0.22, 'triangle', 0.06);
+        } else {
+          soundBtn.textContent = '🔇';
+          soundBtn.classList.add('muted');
+        }
+      });
+
+      // ============================================================
+      // UTILIDADES DE DIBUJO PIXEL ART
+      // ============================================================
+      function px(x, y, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x | 0, y | 0, 1, 1);
+      }
+
+      function rect(x, y, w, h, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+      }
+
+      function drawOutlinedBox(x, y, w, h, fill, border = OUTLINE) {
+        rect(x, y + 1, w, h - 2, border);
+        rect(x + 1, y, w - 2, h, border);
+        rect(x + 1, y + 1, w - 2, h - 2, fill);
+      }
+
+      function drawPixelHeart(cx, cy, size, color, highlight) {
+        const s = size | 0;
+        if (s === 1) {
+          // 5x4 mini corazón
+          rect(cx - 2, cy - 1, 2, 1, color);
+          rect(cx + 1, cy - 1, 2, 1, color);
+          rect(cx - 2, cy, 5, 1, color);
+          rect(cx - 1, cy + 1, 3, 1, color);
+          px(cx, cy + 2, color);
+          if (highlight) px(cx - 1, cy - 1, highlight);
+        } else {
+          // 7x6 corazón con contorno
+          rect(cx - 3, cy - 2, 2, 1, OUTLINE);
+          rect(cx + 1, cy - 2, 2, 1, OUTLINE);
+          rect(cx - 4, cy - 1, 1, 2, OUTLINE);
+          rect(cx + 3, cy - 1, 1, 2, OUTLINE);
+          px(cx - 3, cy + 1, OUTLINE);
+          px(cx + 2, cy + 1, OUTLINE);
+          px(cx - 2, cy + 2, OUTLINE);
+          px(cx + 1, cy + 2, OUTLINE);
+          px(cx - 1, cy + 3, OUTLINE);
+          px(cx, cy + 3, OUTLINE);
+          px(cx - 1, cy - 1, OUTLINE);
+          px(cx, cy - 1, OUTLINE);
+
+          rect(cx - 3, cy - 1, 2, 2, color);
+          rect(cx + 1, cy - 1, 2, 2, color);
+          rect(cx - 2, cy, 4, 2, color);
+          rect(cx - 1, cy + 2, 2, 1, color);
+          if (highlight) px(cx - 2, cy - 1, highlight);
+        }
+      }
+
+      // ============================================================
+      // PARTÍCULAS: NIEVE, CHISPAS, CONFETI Y GLOBITOS INTERACTIVOS
+      // ============================================================
+      const snowflakes = Array.from({ length: 24 }, () => ({
+        x: Math.random() * 54,
+        y: Math.random() * 44,
+        s: 0.14 + Math.random() * 0.22,
+        drift: Math.random() * Math.PI * 2,
+        bright: Math.random() > 0.45
+      }));
+
+      const confetti = [];
+      const popups = [];
+      const sparkles = Array.from({ length: 6 }, (_, i) => ({
+        ox: (i % 3) * 8 - 8,
+        phase: i * 1.15,
+        speed: 0.9 + (i % 2) * 0.35
+      }));
+
+      function spawnConfetti(cx = 76, cy = 122, count = 44) {
+        const colors = ['#ffd95e', '#ffea8a', '#c9303b', '#e8535d', '#5ea65d', '#f0e2c8', '#5fa8d3'];
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = 1.1 + Math.random() * 2.8;
+          confetti.push({
+            x: cx + (Math.random() - 0.5) * 14,
+            y: cy + (Math.random() - 0.5) * 6,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.6,
+            g: 0.065 + Math.random() * 0.03,
+            color: colors[i % colors.length],
+            size: Math.random() > 0.6 ? 2 : 1,
+            life: 70 + Math.random() * 65,
+            maxLife: 135
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color = '#fffaf0', withHeart = true) {
+        popups.push({
+          x: Math.max(24, Math.min(W - 24, x)),
+          y: y,
+          text: text,
+          color: color,
+          withHeart: withHeart,
+          life: 95,
+          maxLife: 95
+        });
+      }
+
+      // ============================================================
+      // FONDO DEL LIVING (Muro, ventana, piso, alfombra, guirnalda)
+      // ============================================================
+      function drawBackground(t) {
+        // Muro cálido nocturno
+        rect(0, 0, W, 102, '#2c2430');
+        // Papel mural rayas sutiles
+        for (let x = 0; x < W; x += 12) {
+          rect(x, 0, 2, 92, '#332935');
+        }
+        // Sombra superior
+        rect(0, 0, W, 10, '#221c27');
+        // Moldura media / friso de madera
+        rect(0, 74, W, 3, '#4e3932');
+        rect(0, 77, W, 1, '#1c1621');
+        // Zócalo / parte baja de madera
+        rect(0, 78, W, 24, '#3b2d34');
+        for (let x = 0; x < W; x += 16) {
+          rect(x + 2, 81, 12, 16, '#46343a');
+          rect(x + 2, 81, 12, 1, '#543f45');
+        }
+        // Guardapolvo
+        rect(0, 99, W, 3, '#5d4234');
+        rect(0, 102, W, 1, OUTLINE);
+
+        // Piso de tablas cálidas
+        rect(0, 103, W, H - 103, '#4f3628');
+        for (let y = 103; y < H; y += 9) {
+          const even = ((y - 103) / 9) % 2 === 0;
+          rect(0, y, W, 8, even ? '#593e2e' : '#4b3325');
+          rect(0, y, W, 1, even ? '#684a37' : '#563c2c');
+          rect(0, y + 8, W, 1, '#39251b');
+          const offset = even ? 18 : 34;
+          for (let x = offset; x < W; x += 48) {
+            rect(x, y, 1, 8, '#39251b');
+          }
+        }
+
+        // Ventana con nieve cayendo (arriba a la izquierda-centro)
+        const wx = 18, wy = 22, ww = 54, wh = 44;
+        // Marco exterior
+        rect(wx - 3, wy - 3, ww + 6, wh + 6, OUTLINE);
+        rect(wx - 2, wy - 2, ww + 4, wh + 4, '#5a3d31');
+        rect(wx - 2, wy - 2, ww + 4, 2, '#755343');
+        // Cielo nocturno azul
+        rect(wx, wy, ww, wh, '#162447');
+        rect(wx, wy, ww, 16, '#101a36');
+        // Estrellitas fijas
+        const stars = [[wx+8,wy+6],[wx+20,wy+10],[wx+44,wy+7],[wx+35,wy+13],[wx+14,wy+17]];
+        stars.forEach(([sx, sy], i) => {
+          const tw = Math.sin(t * 2.2 + i) > 0.2;
+          px(sx, sy, tw ? '#ffea8a' : '#8da2cc');
+        });
+        // Luna creciente
+        rect(wx + 42, wy + 12, 6, 6, '#f6e7b4');
+        rect(wx + 40, wy + 13, 2, 4, '#f6e7b4');
+        rect(wx + 44, wy + 12, 4, 5, '#162447');
+
+        // Copos de nieve pixelados dentro de la ventana
+        snowflakes.forEach((f) => {
+          f.y += f.s;
+          f.x += Math.sin(t * 1.4 + f.drift) * 0.08;
+          if (f.y > wh - 2) { f.y = 0; f.x = Math.random() * (ww - 2); }
+          if (f.x < 1) f.x = ww - 2;
+          if (f.x > ww - 2) f.x = 1;
+          px(wx + f.x, wy + f.y, f.bright ? '#eef5ff' : '#9fb8d9');
+        });
+
+        // Cristales / nieve acumulada abajo de la ventana
+        rect(wx, wy + wh - 3, ww, 3, '#d7e6f5');
+        rect(wx, wy + wh - 2, ww, 2, '#ffffff');
+        // Divisiones de madera
+        rect(wx + Math.floor(ww / 2) - 1, wy, 3, wh, '#5a3d31');
+        rect(wx, wy + Math.floor(wh / 2), ww, 3, '#5a3d31');
+        rect(wx - 4, wy + wh + 2, ww + 8, 4, '#6d4c3d');
+        rect(wx - 4, wy + wh + 5, ww + 8, 1, OUTLINE);
+
+        // Cuadrito en la pared derecha
+        const pxX = 184, pxY = 30;
+        rect(pxX - 2, pxY - 2, 30, 24, OUTLINE);
+        rect(pxX - 1, pxY - 1, 28, 22, '#a87f35');
+        rect(pxX + 1, pxY + 1, 24, 18, '#f0e2c8');
+        // Paisaje mini cordillera
+        rect(pxX + 2, pxY + 2, 22, 16, '#233c59');
+        rect(pxX + 2, pxY + 12, 22, 6, '#385745');
+        // Montaña
+        for (let i = 0; i < 6; i++) {
+          rect(pxX + 6 + i, pxY + 12 - i, 12 - i * 2, 1, i > 3 ? '#eaf2fa' : '#4a5a73');
+        }
+        px(pxX + 18, pxY + 5, '#ffd95e');
+
+        // Guirnalda de lucecitas cálidas arriba
+        const lightsColors = ['#ffd95e', '#e8535d', '#5ea65d', '#68b7e8'];
+        for (let x = 0; x < W; x++) {
+          const arc = Math.sin((x % 60) / 60 * Math.PI) * 9;
+          const gy = 9 + Math.round(arc);
+          px(x, gy, '#2d4536');
+          px(x, gy + 1, '#1c1621');
+          if (x % 15 === 7) {
+            const ci = (Math.floor(x / 15) + Math.floor(t * 2)) % lightsColors.length;
+            const c = lightsColors[ci];
+            const bright = Math.sin(t * 4 + x) > -0.2;
+            rect(x - 1, gy + 2, 3, 2, c);
+            if (bright) {
+              px(x, gy + 3, '#fff9db');
+              ctx.fillStyle = c + '33';
+              ctx.fillRect(x - 3, gy, 7, 7);
+            }
+          }
+        }
+
+        // Alfombra acogedora en el centro
+        const rx = 20, ry = 121, rw = 200, rh = 44;
+        rect(rx - 1, ry - 1, rw + 2, rh + 2, OUTLINE);
+        rect(rx, ry, rw, rh, '#732e35');
+        // Borde crema y dorado geométrico
+        rect(rx + 2, ry + 2, rw - 4, 2, '#d9a441');
+        rect(rx + 2, ry + rh - 4, rw - 4, 2, '#d9a441');
+        rect(rx + 2, ry + 2, 2, rh - 4, '#d9a441');
+        rect(rx + rw - 4, ry + 2, 2, rh - 4, '#d9a441');
+        rect(rx + 5, ry + 5, rw - 10, rh - 10, '#62262d');
+        rect(rx + 6, ry + 6, rw - 12, 1, '#f0e2c8');
+        rect(rx + 6, ry + rh - 7, rw - 12, 1, '#f0e2c8');
+        // Rombitos en la alfombra
+        for (let x = rx + 16; x < rx + rw - 14; x += 24) {
+          px(x, ry + 9, '#d9a441');
+          px(x, ry + rh - 10, '#d9a441');
+        }
+        // Flecos laterales
+        for (let y = ry + 3; y < ry + rh - 2; y += 4) {
+          rect(rx - 3, y, 2, 2, '#f0e2c8');
+          rect(rx + rw + 1, y, 2, 2, '#f0e2c8');
+        }
+
+        // Halo cálido irradiando desde el árbol
+        const pulse = 0.08 + Math.sin(t * 2.1) * 0.025;
+        const grad = ctx.createRadialGradient(48, 108, 6, 48, 108, 72);
+        grad.addColorStop(0, `rgba(255, 217, 94, ${pulse * 1.9})`);
+        grad.addColorStop(0.5, `rgba(255, 168, 76, ${pulse})`);
+        grad.addColorStop(1, 'rgba(255, 168, 76, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 36, 150, 140);
+      }
+
+      // ============================================================
+      // ÁRBOL DE NAVIDAD (centro-izquierda)
+      // ============================================================
+      function drawTree(t) {
+        const cx = 48;
+        const baseY = 128;
+
+        // Sombra suave bajo el árbol
+        rect(cx - 22, baseY - 2, 44, 5, 'rgba(28, 22, 33, 0.35)');
+        // Tronco
+        rect(cx - 5, baseY - 12, 10, 12, OUTLINE);
+        rect(cx - 4, baseY - 12, 8, 11, '#5a3825');
+        rect(cx - 3, baseY - 12, 2, 11, '#754b33');
+        rect(cx + 2, baseY - 12, 2, 11, '#3e2518');
+
+        // Capas frondosas de pino (de abajo hacia arriba)
+        const tiers = [
+          { y: baseY - 10, w: 52, h: 16 },
+          { y: baseY - 23, w: 46, h: 16 },
+          { y: baseY - 36, w: 38, h: 15 },
+          { y: baseY - 48, w: 30, h: 14 },
+          { y: baseY - 59, w: 20, h: 13 },
+          { y: baseY - 68, w: 12, h: 10 },
+        ];
+
+        tiers.forEach((tier, idx) => {
+          const steps = tier.h;
+          for (let r = 0; r < steps; r++) {
+            const p = r / steps;
+            const rowW = Math.round(tier.w * (0.45 + 0.55 * p));
+            const lx = cx - Math.floor(rowW / 2);
+            const y = tier.y - tier.h + r;
+
+            // Contorno
+            rect(lx - 1, y, rowW + 2, 1, OUTLINE);
+            // Verde base
+            rect(lx, y, rowW, 1, r < 3 ? '#38814a' : '#255d3b');
+            // Sombra abajo
+            if (r >= steps - 2) {
+              rect(lx, y, rowW, 1, '#183d2c');
+            }
+            // Luz arriba a la izquierda
+            if (r < 4 && rowW > 6) {
+              rect(lx + 1, y, Math.max(2, Math.floor(rowW * 0.35)), 1, '#5ea65d');
+            }
+            // Textura de ramas en la base de cada capa
+            if (r === steps - 1 && idx < 4) {
+              for (let bx = lx + 2; bx < lx + rowW - 2; bx += 6) {
+                px(bx, y + 1, '#183d2c');
+                px(bx + 1, y + 1, '#183d2c');
+              }
+            }
+          }
+        });
+
+        // Guirnalda dorada pixelada
+        const garlands = [
+          { y: 105, w: 22 },
+          { y: 92, w: 17 },
+          { y: 78, w: 12 }
+        ];
+        garlands.forEach((g) => {
+          for (let i = -g.w; i <= g.w; i++) {
+            const sag = Math.round((1 - (i * i) / (g.w * g.w)) * 4);
+            px(cx + i, g.y + sag, i % 3 === 0 ? '#ffea8a' : '#d9a441');
+          }
+        });
+
+        // Bolitas navideñas
+        const ornaments = [
+          [cx - 12, 108, '#e8535d'], [cx + 8, 111, '#5fa8d3'], [cx - 2, 102, '#ffd95e'],
+          [cx + 15, 104, '#e8535d'], [cx - 16, 98, '#ffd95e'], [cx + 6, 95, '#e8535d'],
+          [cx - 8, 86, '#5fa8d3'], [cx + 9, 84, '#ffd95e'], [cx - 3, 75, '#e8535d'],
+          [cx + 4, 68, '#ffd95e'], [cx - 1, 61, '#5fa8d3']
+        ];
+        ornaments.forEach(([ox, oy, c]) => {
+          rect(ox, oy, 3, 3, c);
+          px(ox, oy, '#fff9db');
+        });
+
+        // Luces multicolores parpadeando
+        const bulbs = [
+          [cx - 18, 114], [cx + 2, 116], [cx + 18, 113],
+          [cx - 9, 97], [cx + 11, 98], [cx - 1, 89],
+          [cx - 11, 80], [cx + 6, 76], [cx - 4, 66]
+        ];
+        const lCols = ['#ffea8a', '#ff6b6b', '#7be382', '#70c5ff'];
+        bulbs.forEach(([bx, by], i) => {
+          const on = Math.sin(t * 4.5 + i * 1.4) > -0.15;
+          const col = lCols[(i + Math.floor(t * 1.2)) % lCols.length];
+          rect(bx, by, 2, 2, on ? col : '#434b44');
+          if (on) {
+            px(bx, by, '#ffffff');
+          }
+        });
+
+        // Estrella dorada en la punta
+        const sx = cx, sy = 46;
+        const glow = Math.sin(t * 3.5) > 0;
+        if (glow) {
+          ctx.fillStyle = 'rgba(255, 234, 138, 0.25)';
+          ctx.fillRect(sx - 6, sy - 6, 13, 13);
+        }
+        rect(sx, sy - 5, 1, 11, '#d9a441');
+        rect(sx - 5, sy, 11, 1, '#d9a441');
+        rect(sx - 2, sy - 2, 5, 5, '#ffd95e');
+        rect(sx - 1, sy - 3, 3, 7, '#ffd95e');
+        rect(sx - 3, sy - 1, 7, 3, '#ffd95e');
+        rect(sx - 1, sy - 1, 3, 3, '#fff9db');
+      }
+
+      // ============================================================
+      // REGALO INTERACTIVO (justo al lado derecho frontal del árbol)
+      // ============================================================
+      const GIFT_BOX = { x: 64, y: 112, w: 24, h: 22 };
+
+      function drawGift(t) {
+        // Pequeño saltito amigable cada ~2.5s
+        const cycle = t % 2.5;
+        let hop = 0;
+        if (cycle < 0.28) {
+          hop = -Math.round(Math.sin((cycle / 0.28) * Math.PI) * 3);
+        } else if (cycle > 0.34 && cycle < 0.52) {
+          hop = -Math.round(Math.sin(((cycle - 0.34) / 0.18) * Math.PI) * 1.5);
+        }
+
+        const gx = GIFT_BOX.x;
+        const gy = GIFT_BOX.y + hop;
+
+        // Sombra fija en la alfombra
+        rect(gx + 1, GIFT_BOX.y + 20, 22, 4, 'rgba(28, 22, 33, 0.42)');
+
+        // Caja base
+        rect(gx, gy + 6, 24, 16, OUTLINE);
+        rect(gx + 1, gy + 7, 22, 14, '#c9303b');
+        rect(gx + 1, gy + 7, 4, 14, '#e8535d');
+        rect(gx + 19, gy + 7, 4, 14, '#8a1c27');
+
+        // Cinta vertical dorada
+        rect(gx + 9, gy + 7, 6, 14, '#f5c542');
+        rect(gx + 11, gy + 7, 2, 14, '#ffea8a');
+        rect(gx + 9, gy + 7, 1, 14, '#b88922');
+
+        // Tapa sobresaliendo
+        rect(gx - 1, gy + 3, 26, 6, OUTLINE);
+        rect(gx, gy + 4, 24, 4, '#d93642');
+        rect(gx, gy + 4, 24, 1, '#f06a74');
+        rect(gx + 9, gy + 4, 6, 4, '#f5c542');
+        rect(gx + 11, gy + 4, 2, 4, '#ffea8a');
+
+        // Moño grueso dorado arriba
+        rect(gx + 4, gy - 1, 7, 5, OUTLINE);
+        rect(gx + 13, gy - 1, 7, 5, OUTLINE);
+        rect(gx + 5, gy, 5, 3, '#f5c542');
+        rect(gx + 6, gy, 3, 1, '#ffea8a');
+        rect(gx + 14, gy, 5, 3, '#f5c542');
+        rect(gx + 15, gy, 3, 1, '#ffea8a');
+        rect(gx + 10, gy + 1, 4, 3, '#ffd95e');
+
+        // Destellos flotantes arriba del regalo
+        sparkles.forEach((sp) => {
+          const prog = (t * sp.speed + sp.phase) % 2.2;
+          if (prog < 1.3) {
+            const sx = gx + 12 + sp.ox;
+            const sy = gy - 4 - Math.round(prog * 9);
+            const c = prog < 0.65 ? '#fff9db' : '#ffd95e';
+            px(sx, sy, c);
+            if (prog < 0.5) {
+              px(sx - 1, sy, '#f5c542');
+              px(sx + 1, sy, '#f5c542');
+              px(sx, sy - 1, '#f5c542');
+              px(sx, sy + 1, '#f5c542');
+            }
+          }
+        });
+      }
+
+      // ============================================================
+      // HUMANOS CHIBI 16-BIT (agrupados al centro-derecha)
+      // ============================================================
+      function drawMama(t) {
+        const x = 104;
+        const baseY = 128;
+        const breathe = Math.sin(t * 2.1) > 0.35 ? 1 : 0;
+        const blink = (t % 4.3) > 4.14;
+        const y = baseY - 39 + breathe;
+
+        // Sombra en el piso
+        rect(x + 2, baseY - 1, 20, 4, 'rgba(28, 22, 33, 0.38)');
+
+        // Zapatos
+        rect(x + 5, baseY - 3, 6, 3, OUTLINE);
+        rect(x + 13, baseY - 3, 6, 3, OUTLINE);
+        rect(x + 6, baseY - 2, 4, 1, '#3b3740');
+        rect(x + 14, baseY - 2, 4, 1, '#3b3740');
+
+        // Pantalones oscuros
+        rect(x + 6, baseY - 13, 12, 11, OUTLINE);
+        rect(x + 7, baseY - 12, 4, 9, '#252733');
+        rect(x + 13, baseY - 12, 4, 9, '#252733');
+        px(x + 8, baseY - 11, '#35384a');
+        px(x + 14, baseY - 11, '#35384a');
+
+        // Pelo largo detrás de los hombros (silueta redondeada con puntas suaves)
+        const hairSway = Math.sin(t * 1.8) > 0.45 ? 1 : 0;
+        // Capa trasera del contorno redondeado
+        rect(x + 4, y + 3, 16, 20, '#2d1b12');
+        rect(x + 2, y + 6, 20, 15, '#2d1b12');
+        rect(x + 1, y + 9, 22, 10, '#2d1b12');
+        rect(x + 2, y + 19, 6, 6, '#2d1b12');
+        rect(x + 16, y + 19, 6, 6, '#2d1b12');
+        rect(x + 3 + hairSway, y + 23, 4, 3, '#2d1b12');
+        rect(x + 17 - hairSway, y + 23, 4, 3, '#2d1b12');
+        // Relleno castaño cálido detrás
+        rect(x + 3, y + 7, 18, 13, '#4a3022');
+        rect(x + 3, y + 20, 4, 4, '#4a3022');
+        rect(x + 17, y + 20, 4, 4, '#4a3022');
+
+        // Torso: blusa amarillo mostaza + cárdigan carbón abierto
+        rect(x + 4, y + 19, 16, 12, OUTLINE);
+        // Blusa mostaza al centro
+        rect(x + 9, y + 20, 6, 10, '#d8a62a');
+        rect(x + 9, y + 20, 2, 10, '#e8bc43');
+        rect(x + 13, y + 20, 2, 10, '#ab8019');
+        // Cárdigan oscuro carbón
+        rect(x + 5, y + 20, 4, 10, '#353238');
+        rect(x + 15, y + 20, 4, 10, '#353238');
+        rect(x + 6, y + 20, 2, 9, '#4d4952');
+        rect(x + 16, y + 20, 2, 9, '#4d4952');
+
+        // Brazos + pulserita roja en muñeca izquierda
+        rect(x + 2, y + 20, 3, 9, OUTLINE);
+        rect(x + 3, y + 21, 2, 6, '#353238');
+        rect(x + 3, y + 27, 2, 2, '#e8b896');
+        rect(x + 3, y + 26, 2, 1, '#d9383a'); // pulserita roja
+
+        // Brazo derecho
+        rect(x + 19, y + 20, 3, 9, OUTLINE);
+        rect(x + 19, y + 21, 2, 6, '#353238');
+        rect(x + 19, y + 27, 2, 2, '#e8b896');
+
+        // Cuello
+        rect(x + 10, y + 17, 4, 3, '#c99371');
+
+        // Cabeza
+        rect(x + 4, y + 4, 16, 14, OUTLINE);
+        rect(x + 5, y + 5, 14, 12, '#e8b896');
+        rect(x + 5, y + 14, 14, 3, '#c99371');
+        rect(x + 6, y + 12, 2, 2, '#de8a82'); // mejilla izq
+        rect(x + 16, y + 12, 2, 2, '#de8a82'); // mejilla der
+
+        // Ojos castaños oscuros
+        if (blink) {
+          rect(x + 7, y + 11, 3, 1, '#2d1b12');
+          rect(x + 14, y + 11, 3, 1, '#2d1b12');
+        } else {
+          rect(x + 7, y + 10, 3, 3, '#2d1b12');
+          rect(x + 14, y + 10, 3, 3, '#2d1b12');
+          px(x + 7, y + 10, '#ffffff');
+          px(x + 14, y + 10, '#ffffff');
+        }
+
+        // Sonrisa cálida
+        rect(x + 10, y + 14, 4, 1, '#9c524b');
+        px(x + 9, y + 13, '#9c524b');
+        px(x + 14, y + 13, '#9c524b');
+
+        // CABELLO FRONTAL CHIBI REDONDEADO (domo suave + chasquilla diagonal + puntas curvas)
+        // 1. Contorno superior escalonado curvo (sin esquinas rectas)
+        rect(x + 8, y + 0, 8, 1, '#2d1b12');
+        rect(x + 5, y + 1, 14, 1, '#2d1b12');
+        rect(x + 3, y + 2, 18, 2, '#2d1b12');
+        rect(x + 2, y + 4, 20, 3, '#2d1b12');
+        // 2. Relleno domo castaño oscuro
+        rect(x + 8, y + 1, 8, 1, '#4a3022');
+        rect(x + 5, y + 2, 14, 2, '#4a3022');
+        rect(x + 3, y + 4, 18, 3, '#4a3022');
+        // 3. Reflejos / brillo cálido castaño en la curva superior
+        rect(x + 7, y + 2, 5, 1, '#7a5339');
+        rect(x + 5, y + 3, 4, 2, '#7a5339');
+        rect(x + 12, y + 3, 5, 2, '#7a5339');
+        px(x + 6, y + 3, '#9a6b4a');
+        px(x + 14, y + 3, '#9a6b4a');
+        // 4. Chasquilla / flequillo diagonal suave cayendo a un lado
+        rect(x + 4, y + 6, 12, 2, '#4a3022');
+        rect(x + 4, y + 8, 7, 1, '#4a3022');
+        rect(x + 5, y + 9, 4, 1, '#4a3022');
+        px(x + 11, y + 8, '#7a5339');
+        px(x + 13, y + 7, '#7a5339');
+        px(x + 14, y + 8, '#4a3022');
+        // 5. Mechones laterales ondulados enmarcando mejillas con puntas suaves
+        rect(x + 2, y + 7, 3, 10, '#4a3022');
+        rect(x + 1, y + 10, 2, 7, '#4a3022');
+        rect(x + 19, y + 7, 3, 10, '#4a3022');
+        rect(x + 21, y + 10, 2, 7, '#4a3022');
+        // Puntas redondeadas hacia afuera/abajo
+        rect(x + 1, y + 17, 4, 5, '#4a3022');
+        rect(x + 2, y + 22, 3, 2, '#4a3022');
+        rect(x + 19, y + 17, 4, 5, '#4a3022');
+        rect(x + 19, y + 22, 3, 2, '#4a3022');
+        // Luces en las ondas laterales
+        rect(x + 3, y + 9, 1, 4, '#7a5339');
+        rect(x + 2, y + 15, 2, 4, '#7a5339');
+        rect(x + 20, y + 9, 1, 4, '#7a5339');
+        rect(x + 20, y + 15, 2, 4, '#7a5339');
+        // Sombra suave donde el flequillo toca el rostro
+        px(x + 5, y + 6, '#2d1b12');
+        px(x + 18, y + 6, '#2d1b12');
+      }
+
+      function drawSebastian(t) {
+        const x = 136;
+        const baseY = 128;
+        const breathe = Math.sin(t * 2.3 + 1.2) > 0.35 ? 1 : 0;
+        const blink = ((t + 1.7) % 4.6) > 4.44;
+        const wave = Math.sin(t * 1.35) > 0.85;
+        const y = baseY - 40 + breathe;
+
+        // Sombra
+        rect(x + 2, baseY - 1, 20, 4, 'rgba(28, 22, 33, 0.38)');
+
+        // Zapatillas oscuras con suela clara
+        rect(x + 5, baseY - 4, 6, 4, OUTLINE);
+        rect(x + 13, baseY - 4, 6, 4, OUTLINE);
+        rect(x + 6, baseY - 3, 4, 1, '#313640');
+        rect(x + 14, baseY - 3, 4, 1, '#313640');
+        rect(x + 6, baseY - 1, 4, 1, '#d9dfe6');
+        rect(x + 14, baseY - 1, 4, 1, '#d9dfe6');
+
+        // Jeans oscuros
+        rect(x + 6, baseY - 14, 12, 11, OUTLINE);
+        rect(x + 7, baseY - 13, 4, 9, '#2c3547');
+        rect(x + 13, baseY - 13, 4, 9, '#2c3547');
+        px(x + 8, baseY - 11, '#3f4c63');
+        px(x + 14, baseY - 11, '#3f4c63');
+
+        // Polera cuello redondo gris azulado claro
+        rect(x + 4, y + 19, 16, 12, OUTLINE);
+        rect(x + 5, y + 20, 14, 10, '#b8c5cd');
+        rect(x + 5, y + 20, 3, 10, '#cfd9df');
+        rect(x + 16, y + 20, 3, 10, '#8d9da8');
+        rect(x + 5, y + 28, 14, 2, '#8d9da8');
+        // Cuello redondo
+        rect(x + 9, y + 19, 6, 2, '#8d9da8');
+        rect(x + 10, y + 19, 4, 1, '#ecc09f');
+
+        // Brazo izquierdo
+        rect(x + 2, y + 20, 3, 10, OUTLINE);
+        rect(x + 3, y + 21, 2, 4, '#b8c5cd');
+        rect(x + 3, y + 25, 2, 4, '#ecc09f');
+
+        // Brazo derecho (con saludito ocasional)
+        if (wave) {
+          rect(x + 19, y + 16, 4, 7, OUTLINE);
+          rect(x + 20, y + 17, 2, 5, '#ecc09f');
+          rect(x + 19, y + 21, 3, 4, '#b8c5cd');
+        } else {
+          rect(x + 19, y + 20, 3, 10, OUTLINE);
+          rect(x + 19, y + 21, 2, 4, '#b8c5cd');
+          rect(x + 19, y + 25, 2, 4, '#ecc09f');
+        }
+
+        // Cuello
+        rect(x + 10, y + 17, 4, 3, '#c99878');
+
+        // Cabeza
+        rect(x + 4, y + 5, 16, 13, OUTLINE);
+        rect(x + 5, y + 6, 14, 11, '#ecc09f');
+        rect(x + 5, y + 15, 14, 2, '#c99878');
+        px(x + 6, y + 13, '#e0a092');
+        px(x + 17, y + 13, '#e0a092');
+
+        // Oreja izquierda (costado derecho de frente) + ARO DE ARGOLLA PLATEADO
+        rect(x + 20, y + 11, 2, 3, '#ecc09f');
+        px(x + 21, y + 14, '#e0e8ef');
+        px(x + 20, y + 15, '#8a96a3');
+        px(x + 21, y + 15, '#e0e8ef');
+
+        // Cejas gruesas oscuras
+        rect(x + 6, y + 9, 4, 1, '#241813');
+        rect(x + 14, y + 9, 4, 1, '#241813');
+
+        // Ojos
+        if (blink) {
+          rect(x + 7, y + 12, 3, 1, '#241813');
+          rect(x + 14, y + 12, 3, 1, '#241813');
+        } else {
+          rect(x + 7, y + 10, 3, 3, '#241813');
+          rect(x + 14, y + 10, 3, 3, '#241813');
+          px(x + 7, y + 10, '#ffffff');
+          px(x + 14, y + 10, '#ffffff');
+        }
+
+        // Sonrisa tranquila
+        rect(x + 10, y + 15, 4, 1, '#9c6252');
+
+        // Pelo corto-medio desordenado con volumen y chasquilla
+        rect(x + 3, y + 1, 18, 6, OUTLINE);
+        rect(x + 4, y + 2, 16, 5, '#33211a');
+        rect(x + 6, y + 1, 12, 2, '#33211a');
+        rect(x + 6, y + 2, 5, 2, '#583c30');
+        rect(x + 13, y + 3, 4, 2, '#583c30');
+        // Chasquilla / flequillo
+        rect(x + 4, y + 6, 4, 3, '#33211a');
+        rect(x + 8, y + 6, 3, 2, '#33211a');
+        rect(x + 12, y + 6, 4, 2, '#33211a');
+        rect(x + 17, y + 6, 3, 4, '#33211a');
+      }
+
+      function drawHermano(t) {
+        const x = 169;
+        const baseY = 128;
+        const breathe = Math.sin(t * 1.9 + 2.4) > 0.3 ? 1 : 0;
+        const blink = ((t + 0.9) % 5.1) > 4.94;
+        const y = baseY - 44 + breathe;
+
+        // Sombra amplia
+        rect(x + 1, baseY - 1, 24, 4, 'rgba(28, 22, 33, 0.4)');
+
+        // Zapatillas claras/grises
+        rect(x + 5, baseY - 4, 7, 4, OUTLINE);
+        rect(x + 14, baseY - 4, 7, 4, OUTLINE);
+        rect(x + 6, baseY - 3, 5, 2, '#cfd4db');
+        rect(x + 15, baseY - 3, 5, 2, '#cfd4db');
+        rect(x + 6, baseY - 1, 5, 1, '#9aa3ad');
+        rect(x + 15, baseY - 1, 5, 1, '#9aa3ad');
+
+        // Pantalón deportivo oscuro
+        rect(x + 6, baseY - 16, 14, 13, OUTLINE);
+        rect(x + 7, baseY - 15, 5, 11, '#2b313a');
+        rect(x + 14, baseY - 15, 5, 11, '#2b313a');
+        px(x + 8, baseY - 13, '#3c4452');
+        px(x + 15, baseY - 13, '#3c4452');
+
+        // Hombros anchos + Polera blanca sin mangas (tank top)
+        rect(x + 4, y + 19, 18, 14, OUTLINE);
+        rect(x + 5, y + 20, 16, 12, '#f2f2f0');
+        rect(x + 17, y + 20, 4, 12, '#cfd4db');
+        rect(x + 5, y + 30, 16, 2, '#cfd4db');
+        // Escote amplio tank top
+        rect(x + 9, y + 20, 8, 3, '#dda882');
+        rect(x + 10, y + 22, 6, 1, '#b8825e');
+
+        // Brazos definidos / musculosos descubiertos
+        rect(x + 1, y + 20, 4, 12, OUTLINE);
+        rect(x + 2, y + 21, 3, 10, '#dda882');
+        rect(x + 2, y + 21, 1, 9, '#eab996');
+        rect(x + 4, y + 25, 1, 5, '#b8825e');
+
+        rect(x + 21, y + 20, 4, 12, OUTLINE);
+        rect(x + 21, y + 21, 3, 10, '#dda882');
+        rect(x + 21, y + 25, 1, 5, '#b8825e');
+
+        // Cuello firme
+        rect(x + 10, y + 17, 6, 3, '#b8825e');
+
+        // Cabeza
+        rect(x + 5, y + 4, 16, 14, OUTLINE);
+        rect(x + 6, y + 5, 14, 12, '#dda882');
+        rect(x + 6, y + 14, 14, 3, '#b8825e');
+
+        // Sombra muy ligera y corta de barba (pocos días, nada frondosa)
+        ctx.fillStyle = 'rgba(56, 46, 42, 0.28)';
+        // Línea fina y discreta sobre el labio superior
+        ctx.fillRect(x + 9, y + 12, 8, 1);
+        // Sombra tenue en la barbilla y borde de la mandíbula
+        ctx.fillRect(x + 7, y + 15, 12, 2);
+        ctx.fillRect(x + 6, y + 14, 1, 2);
+        ctx.fillRect(x + 19, y + 14, 1, 2);
+
+        // Gran sonrisa blanca feliz
+        rect(x + 9, y + 13, 8, 2, '#ffffff');
+        rect(x + 9, y + 15, 8, 1, '#9c6252');
+        px(x + 11, y + 14, '#e6e6e6');
+        px(x + 14, y + 14, '#e6e6e6');
+
+        // Ojos cálidos
+        if (blink) {
+          rect(x + 8, y + 10, 3, 1, '#2d2624');
+          rect(x + 15, y + 10, 3, 1, '#2d2624');
+        } else {
+          rect(x + 8, y + 9, 3, 3, '#2d2624');
+          rect(x + 15, y + 9, 3, 3, '#2d2624');
+          px(x + 8, y + 9, '#ffffff');
+          px(x + 15, y + 9, '#ffffff');
+        }
+        // Cejas
+        rect(x + 8, y + 8, 3, 1, '#2d2624');
+        rect(x + 15, y + 8, 3, 1, '#2d2624');
+
+        // Pelo corto con textura y lados rebajados (fade sutil)
+        rect(x + 4, y + 1, 18, 5, OUTLINE);
+        rect(x + 5, y + 2, 16, 4, '#2d2624');
+        rect(x + 7, y + 2, 5, 2, '#4f443e');
+        rect(x + 14, y + 2, 4, 1, '#4f443e');
+        // Fade sutil a los lados
+        rect(x + 5, y + 5, 2, 3, '#4f443e');
+        rect(x + 19, y + 5, 2, 3, '#4f443e');
+      }
+
+      // ============================================================
+      // LOS 3 GATOS (sentados adelante sobre la alfombra)
+      // ============================================================
+      function drawCatWaton(t) {
+        // Gato 1 — Naranjo gordito ("Watón")
+        const x = 36;
+        const baseY = 152;
+        const breathe = Math.sin(t * 2.5) > 0.3 ? 1 : 0;
+        const blink = ((t + 0.5) % 4.0) > 3.85;
+        const tailWag = Math.round(Math.sin(t * 3.8) * 2);
+        const y = baseY - 19 + breathe;
+
+        // Sombra
+        rect(x + 1, baseY - 1, 20, 3, 'rgba(28, 22, 33, 0.36)');
+
+        // Cola peluda esponjosa con rayas ondeando
+        rect(x - 4 + tailWag, y + 9, 6, 4, OUTLINE);
+        rect(x - 3 + tailWag, y + 10, 4, 2, '#e8923a');
+        px(x - 2 + tailWag, y + 10, '#b55b1b');
+        rect(x - 2 + Math.round(tailWag * 0.5), y + 12, 4, 4, '#e8923a');
+        px(x - 1 + Math.round(tailWag * 0.5), y + 14, '#b55b1b');
+
+        // Cuerpo gordito
+        rect(x + 2, y + 7, 18, 12, OUTLINE);
+        rect(x + 3, y + 8, 16, 10, '#e8923a');
+        // Barriga/pecho claro
+        rect(x + 7, y + 11, 8, 7, '#f6c471');
+        // Rayas atigradas
+        rect(x + 4, y + 10, 2, 1, '#b55b1b');
+        rect(x + 16, y + 10, 2, 1, '#b55b1b');
+        rect(x + 4, y + 14, 2, 1, '#b55b1b');
+        rect(x + 16, y + 14, 2, 1, '#b55b1b');
+        // Patitas
+        rect(x + 5, baseY - 3, 4, 3, '#f6c471');
+        rect(x + 13, baseY - 3, 4, 3, '#f6c471');
+
+        // Collar oscuro
+        rect(x + 6, y + 9, 10, 2, '#2b2c33');
+
+        // Cabeza
+        rect(x + 3, y + 1, 16, 9, OUTLINE);
+        rect(x + 4, y + 2, 14, 7, '#e8923a');
+        // Orejitas triangulares
+        rect(x + 3, y - 2, 4, 3, OUTLINE);
+        rect(x + 4, y - 1, 2, 2, '#e8923a');
+        px(x + 5, y, '#e58888');
+        rect(x + 15, y - 2, 4, 3, OUTLINE);
+        rect(x + 16, y - 1, 2, 2, '#e8923a');
+        px(x + 16, y, '#e58888');
+        // Rayas frente
+        px(x + 10, y + 2, '#b55b1b');
+        px(x + 12, y + 2, '#b55b1b');
+        px(x + 11, y + 3, '#b55b1b');
+        // Ojos amarillo brillante
+        if (blink) {
+          rect(x + 6, y + 5, 3, 1, OUTLINE);
+          rect(x + 13, y + 5, 3, 1, OUTLINE);
+        } else {
+          rect(x + 6, y + 4, 3, 3, '#f7e24d');
+          rect(x + 13, y + 4, 3, 3, '#f7e24d');
+          rect(x + 7, y + 4, 1, 3, OUTLINE);
+          rect(x + 14, y + 4, 1, 3, OUTLINE);
+        }
+        // Naricita rosada
+        px(x + 10, y + 7, '#e58888');
+        px(x + 11, y + 7, '#e58888');
+      }
+
+      function drawCatGordita(t) {
+        // Gato 2 — Crema peludita ("La Gringa") con corazón rojo y aura cálida sutil
+        const x = 110;
+        const baseY = 154;
+        const breathe = Math.sin(t * 2.2 + 1.0) > 0.35 ? 1 : 0;
+        const blink = ((t + 2.2) % 4.5) > 4.35;
+        const tailWag = Math.round(Math.sin(t * 2.9 + 1) * 1.5);
+        const y = baseY - 19 + breathe;
+
+        // Aura cálida muy sutil y delicada (resplandor tenue + destellos dorados suaves)
+        const auraAlpha = 0.08 + Math.sin(t * 2.0) * 0.03;
+        const aura = ctx.createRadialGradient(x + 11, y + 10, 3, x + 11, y + 10, 22);
+        aura.addColorStop(0, `rgba(255, 234, 138, ${auraAlpha * 1.9})`);
+        aura.addColorStop(1, 'rgba(255, 234, 138, 0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(x - 12, y - 12, 46, 44);
+
+        // Estrellitas doradas flotando muy despacio alrededor de La Gringa
+        const gringaStars = [
+          [x - 2, y - 1, 0.0],
+          [x + 22, y + 2, 1.8],
+          [x + 10, y - 7, 3.3]
+        ];
+        gringaStars.forEach(([sx, sy, ph]) => {
+          const floatY = sy + Math.round(Math.sin(t * 1.6 + ph) * 2);
+          const bright = Math.sin(t * 2.8 + ph) > 0.1;
+          px(sx, floatY, bright ? '#fff9db' : '#ffd95e');
+          if (bright) {
+            px(sx - 1, floatY, '#f5c542');
+            px(sx + 1, floatY, '#f5c542');
+            px(sx, floatY - 1, '#f5c542');
+            px(sx, floatY + 1, '#f5c542');
+          }
+        });
+
+        // Sombra
+        rect(x + 1, baseY - 1, 20, 3, 'rgba(28, 22, 33, 0.36)');
+
+        // Cola peluda crema
+        rect(x + 18 + tailWag, y + 10, 5, 4, OUTLINE);
+        rect(x + 18 + tailWag, y + 11, 4, 2, '#f0dec4');
+        px(x + 20 + tailWag, y + 11, '#fbf3e8');
+
+        // Cuerpo muy peludo
+        rect(x + 2, y + 7, 18, 12, OUTLINE);
+        rect(x + 3, y + 8, 16, 10, '#f0dec4');
+        rect(x + 3, y + 15, 16, 3, '#cfb596');
+        // Gorguera / pecho blanco crema esponjoso
+        rect(x + 5, y + 9, 12, 7, '#fbf3e8');
+        // Patitas
+        rect(x + 5, baseY - 3, 4, 3, '#fbf3e8');
+        rect(x + 13, baseY - 3, 4, 3, '#fbf3e8');
+
+        // Collar oscuro + CORAZÓN ROJO brillante
+        rect(x + 6, y + 9, 10, 2, '#2c272e');
+        const heartShine = Math.sin(t * 4.5) > 0.5;
+        rect(x + 9, y + 11, 4, 2, '#e63946');
+        rect(x + 10, y + 13, 2, 1, '#e63946');
+        px(x + 9, y + 11, heartShine ? '#ffffff' : '#ff8a93');
+
+        // Cabeza esponjosa
+        rect(x + 3, y + 1, 16, 9, OUTLINE);
+        rect(x + 4, y + 2, 14, 7, '#f0dec4');
+        // Pelaje de mejillas
+        px(x + 3, y + 7, '#fbf3e8');
+        px(x + 18, y + 7, '#fbf3e8');
+        // Orejitas
+        rect(x + 3, y - 2, 4, 3, OUTLINE);
+        rect(x + 4, y - 1, 2, 2, '#f0dec4');
+        px(x + 5, y, '#e08e8b');
+        rect(x + 15, y - 2, 4, 3, OUTLINE);
+        rect(x + 16, y - 1, 2, 2, '#f0dec4');
+        px(x + 16, y, '#e08e8b');
+        // Ojos verde-avellana
+        if (blink) {
+          rect(x + 6, y + 5, 3, 1, OUTLINE);
+          rect(x + 13, y + 5, 3, 1, OUTLINE);
+        } else {
+          rect(x + 6, y + 4, 3, 3, '#7e9e70');
+          rect(x + 13, y + 4, 3, 3, '#7e9e70');
+          rect(x + 7, y + 4, 1, 3, OUTLINE);
+          rect(x + 14, y + 4, 1, 3, OUTLINE);
+          px(x + 6, y + 4, '#ffffff');
+          px(x + 13, y + 4, '#ffffff');
+        }
+        // Naricita rosada
+        px(x + 10, y + 7, '#e08e8b');
+        px(x + 11, y + 7, '#e08e8b');
+      }
+
+      function drawCatAtigrado(t) {
+        // Gato 3 — Atigrado café/gris con blanco ("Michi")
+        const x = 160;
+        const baseY = 152;
+        const breathe = Math.sin(t * 2.4 + 2.1) > 0.3 ? 1 : 0;
+        const blink = ((t + 1.1) % 3.8) > 3.65;
+        const tailWag = Math.round(Math.sin(t * 3.5 + 2) * 2);
+        const y = baseY - 19 + breathe;
+
+        // Sombra
+        rect(x + 1, baseY - 1, 21, 3, 'rgba(28, 22, 33, 0.36)');
+
+        // Cola atigrada moviéndose
+        rect(x + 19 + tailWag, y + 8, 5, 4, OUTLINE);
+        rect(x + 19 + tailWag, y + 9, 4, 2, '#5c5244');
+        px(x + 21 + tailWag, y + 9, '#383026');
+        rect(x + 19, y + 12, 3, 4, '#5c5244');
+
+        // Cuerpo bicolor
+        rect(x + 2, y + 7, 19, 12, OUTLINE);
+        rect(x + 3, y + 8, 17, 10, '#5c5244');
+        // Rayas en costados
+        rect(x + 4, y + 10, 2, 1, '#383026');
+        rect(x + 16, y + 10, 2, 1, '#383026');
+        rect(x + 17, y + 13, 2, 1, '#383026');
+        // Pecho y guatita blanca bien nítidos
+        rect(x + 6, y + 9, 10, 9, '#f4f4f2');
+        rect(x + 6, y + 16, 10, 2, '#cdd3d9');
+        // Las 4 patitas blancas
+        rect(x + 4, baseY - 3, 4, 3, '#f4f4f2');
+        rect(x + 14, baseY - 3, 4, 3, '#f4f4f2');
+
+        // Collar oscuro + chapita plateada
+        rect(x + 6, y + 9, 10, 2, '#2b2e35');
+        rect(x + 10, y + 11, 2, 2, '#dce3e8');
+
+        // Cabeza atigrada con hocico/triángulo blanco
+        rect(x + 3, y + 1, 16, 9, OUTLINE);
+        rect(x + 4, y + 2, 14, 7, '#5c5244');
+        rect(x + 6, y + 2, 3, 2, '#7c705d');
+        // Rayas cabeza
+        px(x + 10, y + 2, '#383026');
+        px(x + 12, y + 2, '#383026');
+        // Triángulo blanco del hocico
+        rect(x + 8, y + 6, 6, 3, '#f4f4f2');
+        rect(x + 9, y + 5, 4, 1, '#f4f4f2');
+
+        // Orejitas
+        rect(x + 3, y - 2, 4, 3, OUTLINE);
+        rect(x + 4, y - 1, 2, 2, '#5c5244');
+        px(x + 5, y, '#eb9b9b');
+        rect(x + 15, y - 2, 4, 3, OUTLINE);
+        rect(x + 16, y - 1, 2, 2, '#5c5244');
+        px(x + 16, y, '#eb9b9b');
+
+        // Ojos verde-amarillo
+        if (blink) {
+          rect(x + 6, y + 5, 3, 1, OUTLINE);
+          rect(x + 13, y + 5, 3, 1, OUTLINE);
+        } else {
+          rect(x + 6, y + 4, 3, 3, '#b7c765');
+          rect(x + 13, y + 4, 3, 3, '#b7c765');
+          rect(x + 7, y + 4, 1, 3, OUTLINE);
+          rect(x + 14, y + 4, 1, 3, OUTLINE);
+          px(x + 6, y + 4, '#ffffff');
+          px(x + 13, y + 4, '#ffffff');
+        }
+        // Naricita rosada
+        px(x + 10, y + 7, '#eb9b9b');
+        px(x + 11, y + 7, '#eb9b9b');
+      }
+
+      // ============================================================
+      // RENDERIZADO DE CONFETI Y POPUPS
+      // ============================================================
+      function drawEffects() {
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const p = confetti[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.g;
+          p.vx *= 0.99;
+          p.life--;
+          if (p.life <= 0 || p.y > H + 10) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          rect(p.x, p.y, p.size, p.size, p.color);
+        }
+
+        // Globitos con nombres o "miau!"
+        ctx.font = 'bold 8px Silkscreen, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 0.25;
+          pop.life--;
+          if (pop.life <= 0) {
+            popups.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.min(1, pop.life / 25);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const tw = Math.ceil(ctx.measureText(pop.text).width);
+          const bw = tw + 10;
+          const bh = 12;
+          const bx = Math.round(pop.x - bw / 2);
+          const by = Math.round(pop.y - bh / 2);
+          drawOutlinedBox(bx, by, bw, bh, '#fbf6ec', OUTLINE);
+          ctx.fillStyle = OUTLINE;
+          ctx.fillText(pop.text, Math.round(pop.x), Math.round(pop.y) + 0.5);
+          if (pop.withHeart) {
+            drawPixelHeart(Math.round(pop.x), by - 5, 1, '#e63946', '#ff99a1');
+          }
+          ctx.restore();
+        }
+      }
+
+      // ============================================================
+      // BUCLE PRINCIPAL
+      // ============================================================
+      function render(now) {
+        const t = now * 0.001;
+        drawBackground(t);
+        drawTree(t);
+        drawMama(t);
+        drawSebastian(t);
+        drawHermano(t);
+        drawGift(t);
+        drawCatWaton(t);
+        drawCatGordita(t);
+        drawCatAtigrado(t);
+        drawEffects();
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+
+      // ============================================================
+      // INTERACCIÓN: MODAL, CONFETI Y HITBOXES EN CANVAS
+      // ============================================================
+      const modal = document.getElementById('cardModal');
+      const openGiftBtn = document.getElementById('openGiftBtn');
+      const closeCardBtn = document.getElementById('closeCardBtn');
+      const confettiBtn = document.getElementById('confettiBtn');
+
+      function openGiftCard() {
+        spawnConfetti(GIFT_BOX.x + 12, GIFT_BOX.y + 8, 55);
+        playChime();
+        setTimeout(() => {
+          modal.classList.add('open');
+        }, 180);
+      }
+
+      function closeGiftCard() {
+        modal.classList.remove('open');
+        playPop();
+      }
+
+      openGiftBtn.addEventListener('click', openGiftCard);
+      closeCardBtn.addEventListener('click', closeGiftCard);
+      confettiBtn.addEventListener('click', () => {
+        spawnConfetti(W / 2, 110, 65);
+        playChime();
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeGiftCard();
+      });
+
+      const hitboxes = [
+        { name: 'gift', x: 56, y: 100, w: 40, h: 38, action: openGiftCard },
+        { name: 'mama', x: 100, y: 86, w: 28, h: 44, label: 'Mamá', type: 'human' },
+        { name: 'seba', x: 132, y: 84, w: 28, h: 46, label: 'Sebastián', type: 'human' },
+        { name: 'hermano', x: 165, y: 80, w: 32, h: 50, label: 'Hernán', type: 'human' },
+        { name: 'naruto', x: 30, y: 130, w: 30, h: 28, label: 'Naruto: miau!', type: 'cat' },
+        { name: 'gringa', x: 104, y: 132, w: 30, h: 28, label: 'La Gringa ♥', type: 'cat' },
+        { name: 'killua', x: 154, y: 130, w: 32, h: 28, label: 'Killua: prrr', type: 'cat' }
+      ];
+
+      canvas.addEventListener('click', (e) => {
+        const rectC = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rectC.left) / rectC.width) * W;
+        const cy = ((e.clientY - rectC.top) / rectC.height) * H;
+
+        // Revisar de adelante hacia atrás (gatos y regalo tienen prioridad)
+        for (let i = hitboxes.length - 1; i >= 0; i--) {
+          const hb = hitboxes[i];
+          if (cx >= hb.x && cx <= hb.x + hb.w && cy >= hb.y && cy <= hb.y + hb.h) {
+            if (hb.action) {
+              hb.action();
+            } else {
+              spawnPopup(hb.x + hb.w / 2, hb.y - 2, hb.label, '#fffaf0', true);
+              if (hb.type === 'cat') playMeow();
+              else playPop();
+            }
+            return;
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
